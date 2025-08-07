@@ -43,7 +43,8 @@ class _CustomSplashScreenState extends State<CustomSplashScreen> {
                 'একই সাথে চাকুরির প্রস্তুতি ও ইংরেজি সাহিত্য। এক অ্যাপেই সব কিছু।',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontFamily: 'NotoSerifBengali' ,
+                  fontSize: 20,
                   color: Colors.black87,
                   fontWeight: FontWeight.w500,
                 ),

@@ -1,31 +1,13 @@
 import 'package:flutter/material.dart';
 import 'HomeScreen.dart';
-import 'WebViewPage.dart'; // Add this import
-
-class BcsScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => Center(child: Text("BCS Screen"));
-}
-class McqScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => Center(child: Text("MCQ Screen"));
-}
-class JobsScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => Center(child: Text("Jobs Screen"));
-}
-class ChatScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => Center(child: Text("Chat Screen"));
-}
+import 'WebViewPage.dart';
+import 'package:flutter/services.dart';
 
 class MainScaffold extends StatefulWidget {
-  // Global key to access state from anywhere (e.g., HomeScreen)
   static final GlobalKey<_MainScaffoldState> globalKey = GlobalKey<_MainScaffoldState>();
 
   MainScaffold({Key? key}) : super(key: globalKey);
 
-  // Expose method to open WebView from anywhere
   static void openWebView(String title, String url) {
     globalKey.currentState?.showWebView(title, url);
   }
@@ -37,25 +19,36 @@ class MainScaffold extends StatefulWidget {
 class _MainScaffoldState extends State<MainScaffold> {
   int _selectedIndex = 0;
 
-  // For WebView display
   String? _webViewUrl;
   String? _webViewTitle;
-
-  final List<Widget> _defaultScreens = [
-    HomeScreen(),
-    BcsScreen(),
-    McqScreen(),
-    JobsScreen(),
-    ChatScreen(),
-  ];
 
   void _onTabTapped(int index) {
     setState(() {
       _selectedIndex = index;
-      _webViewUrl = null; // Clear WebView on tab change
-      _webViewTitle = null;
     });
+
+    switch (index) {
+      case 0:
+        setState(() {
+          _webViewUrl = null;
+          _webViewTitle = null;
+        });
+        break;
+      case 1:
+        showWebView("LXMCQ", "https://lxmcq.com/");
+        break;
+      case 2:
+        showWebView("BCS", "https://lxmcq.com/live/bisies");
+        break;
+      case 3:
+        showWebView("LXNOTES", "https://lxnotes.com/");
+        break;
+      case 4:
+        showWebView("Hand Notes", "https://literaturexpres.com/");
+        break;
+    }
   }
+
 
   void showWebView(String title, String url) {
     setState(() {
@@ -72,9 +65,12 @@ class _MainScaffoldState extends State<MainScaffold> {
       currentScreen = Column(
         children: [
           AppBar(
-            title: Text(_webViewTitle!),
+            title: Text(
+              _webViewTitle!,
+              style: const TextStyle(color: Colors.white),
+            ),
             leading: IconButton(
-              icon: Icon(Icons.arrow_back),
+              icon: const Icon(Icons.arrow_back, color: Colors.white),
               onPressed: () {
                 setState(() {
                   _webViewUrl = null;
@@ -82,15 +78,44 @@ class _MainScaffoldState extends State<MainScaffold> {
                 });
               },
             ),
-
+            backgroundColor: const Color(0xFF119B8C),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.exit_to_app, color: Colors.white),
+                tooltip: 'Exit',
+                onPressed: () async {
+                  final shouldExit = await showDialog<bool>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: const Text('Exit Confirmation'),
+                      content: const Text('Do you really want to exit?'),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(context).pop(false),
+                          child: const Text('No'),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.of(context).pop(true),
+                          child: const Text('Yes'),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (shouldExit == true) {
+                    SystemNavigator.pop();
+                  }
+                },
+              )
+            ],
           ),
+
           Expanded(
             child: WebViewPage(title: _webViewTitle!, url: _webViewUrl!),
           ),
         ],
       );
     } else {
-      currentScreen = _defaultScreens[_selectedIndex];
+      currentScreen = HomeScreen();
     }
 
     return Scaffold(
@@ -104,10 +129,10 @@ class _MainScaffoldState extends State<MainScaffold> {
         onTap: _onTabTapped,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.public), label: 'BCS'),
-          BottomNavigationBarItem(icon: Icon(Icons.quiz), label: 'MCQ'),
-          BottomNavigationBarItem(icon: Icon(Icons.work), label: 'Jobs'),
-          BottomNavigationBarItem(icon: Icon(Icons.chat), label: 'Chat'),
+          BottomNavigationBarItem(icon: Icon(Icons.school), label: 'LXMCQ'),
+          BottomNavigationBarItem(icon: Icon(Icons.book), label: 'BCS'),
+          BottomNavigationBarItem(icon: Icon(Icons.notes), label: 'LXNOTES'),
+          BottomNavigationBarItem(icon: Icon(Icons.note_alt), label: 'Hand Notes'),
         ],
       ),
     );
